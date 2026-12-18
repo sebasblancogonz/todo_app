@@ -1,7 +1,7 @@
 """Convierte ticks en CSV a data/<nombre>.npz (cotizaciones de 1 segundo).
 
   # Ticks reales de Dukascopy (un año por rama, ~2 GB):
-  git clone --depth 1 -b 2017 https://github.com/FX-Data/FX-Data-XAUUSD-DS data/raw2017
+  git clone --depth 1 -b XAUUSD-2017 https://github.com/FX-Data/FX-Data-XAUUSD-DS data/raw2017
   python prepare_data.py data/raw2017/XAUUSD data/xau2017.npz
 
   # Ticks de tu propio bróker, exportados con export_mt5_ticks.py:

@@ -43,8 +43,14 @@ class Result:
 
 
 class Backtester:
-    def __init__(self, ts, bid, ask, p: Params):
+    def __init__(self, ts, bid, ask, p: Params, direction=None):
+        """direction: array opcional (+1/-1/0 por cotización) que sustituye a la
+        señal de momentum; permite probar cualquier señal con el mismo motor."""
         self.ts, self.bid, self.ask, self.p = ts, bid, ask, p
+        if direction is not None:
+            self.dir = np.asarray(direction, dtype=np.int8)
+            self.entries = np.flatnonzero(self.dir)
+            return
         mid = (bid + ask) / 2
         past = np.searchsorted(ts, ts - p.lookback_s, side="left")
         mom = mid - mid[past]

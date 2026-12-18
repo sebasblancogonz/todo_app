@@ -48,6 +48,25 @@ Sin una señal con ventaja real, ninguna gestión del dinero supera el 10,7 %, y
 valor esperado sigue siendo negativo. De 12 variantes de señal a menor frecuencia,
 ninguna muestra ventaja estadísticamente significativa fuera de muestra.
 
+### Búsqueda de una señal con 52 % de aciertos
+
+`python search_edge.py` (necesita `data/xau2012.npz` … `data/xau2018.npz`) prueba 60
+variantes de momentum/reversión y una señal por hora del día, con TP = SL, ajustando
+en 2012-2015 y validando en 2016-2018.
+
+Único candidato: **reversión tras un movimiento brusco** (ir en contra de un movimiento
+de ≥ 2,5 desviaciones típicas en 5 o 30 minutos, TP = SL = 8 $).
+
+| Spread supuesto | Entrenamiento | Validación |
+|---|---|---|
+| 0,20 $ fijo | 52,0 % (n = 7535) | 52,4 % (n = 1854, z = 2,0) |
+| 0,40 $ fijo | 50,5 % | 51,6 % |
+| Spread real de los ticks ×3,2 | 45,1 % | 47,8 % |
+
+Supera el 50 % en los 7 años con spread de 0,20 $, pero la ventaja es del tamaño del
+coste: desaparece si el spread se ensancha en esos momentos, que es lo habitual.
+La señal por hora del día pasa de 50,9 % en entrenamiento a 48,4 % en validación.
+
 ## Uso
 
 ```bash
@@ -55,7 +74,7 @@ pip install -r requirements.txt
 python -m pytest tests
 
 # 1. Datos (≈2 GB de descarga, 55 MB ya convertidos)
-git clone --depth 1 -b 2017 https://github.com/FX-Data/FX-Data-XAUUSD-DS data/raw2017
+git clone --depth 1 -b XAUUSD-2017 https://github.com/FX-Data/FX-Data-XAUUSD-DS data/raw2017
 python prepare_data.py data/raw2017/XAUUSD data/xau2017.npz
 
 # 2. Backtest
@@ -94,5 +113,6 @@ fuera de Windows: valídalo con `--dry-run` antes de dejarlo operar.
 | `goldbot/data.py` | Conversión de ticks a cotizaciones de 1 s |
 | `run_backtest.py` | CLI del backtest y gráfico |
 | `research.py` | Jugada audaz, búsqueda de ventaja y efecto noche/día |
+| `search_edge.py` | Búsqueda de señales con validación en años no vistos |
 | `live_mt5.py` | Bot en vivo, solo demo |
 | `export_mt5_ticks.py` | Descarga ticks de tu terminal MT5 |
