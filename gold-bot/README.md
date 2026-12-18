@@ -98,11 +98,21 @@ python run_backtest.py data/mi_broker.npz --preset prudente
 
 1. Abre MetaTrader 5, inicia sesión en la cuenta **demo** y activa "Algo Trading".
 2. Prueba primero sin enviar órdenes: `python live_mt5.py --symbol XAUUSDm --dry-run`
-3. Operar en la demo: `python live_mt5.py --symbol XAUUSDm --tp 2 --sl 2 --threshold 1.0`
+3. Operar en la demo: `python live_mt5.py --symbol XAUUSDm`
 
-El TP y el SL viajan con cada orden. El bot para solo si el balance cae un 20 %
-(`--max-loss`), y Ctrl+C cierra sus posiciones. `live_mt5.py` no se ha podido probar
-fuera de Windows: valídalo con `--dry-run` antes de dejarlo operar.
+Por defecto usa el preset `reversion` (ir en contra de un movimiento ≥ 10,7 $ en
+5 minutos, TP = SL = 8 $, una posición de 0,01 lotes). Otros: `--preset reversion30`
+y `--preset basico`. Los umbrales están calibrados para el oro en torno a 4000 $.
+
+Da pocas señales: en el backtest, unas 2-7 al día de media, concentradas en momentos
+de mucha volatilidad. Hacen falta semanas para juntar una muestra útil.
+
+Cada señal queda en `out/live_log.csv` con el spread de ese instante, incluidas las
+descartadas por spread > 0,40 $. El TP y el SL viajan con cada orden. El bot para solo
+si el balance cae un 20 % (`--max-loss`), y Ctrl+C cierra sus posiciones.
+
+El bucle está probado contra un MT5 simulado (`tests/test_live.py`), no contra un
+terminal real: valídalo con `--dry-run` antes de dejarlo operar.
 
 ## Estructura
 
