@@ -114,6 +114,26 @@ si el balance cae un 20 % (`--max-loss`), y Ctrl+C cierra sus posiciones.
 El bucle está probado contra un MT5 simulado (`tests/test_live.py`), no contra un
 terminal real: valídalo con `--dry-run` antes de dejarlo operar.
 
+### En Mac: Expert Advisor en MQL5
+
+La librería de Python solo existe para Windows. En Mac se usa
+`mql5/GoldReversion.mq5`, la misma estrategia de reversión dentro de MetaTrader 5:
+
+1. En MT5: **Archivo → Abrir carpeta de datos**, y copia `GoldReversion.mq5` en `MQL5/Experts`.
+2. Abre MetaEditor (F4), abre el fichero y compílalo (F7).
+3. Con la cuenta **demo** iniciada, arrastra `GoldReversion` desde el Navegador a un
+   gráfico de `XAUUSDm`, marca "Permitir Algo Trading" y activa el botón **Algo Trading**.
+4. Para empezar, pon `Solo registrar senales, sin operar` en `true`.
+
+El estado se ve en la esquina del gráfico, los mensajes en la pestaña **Expertos** y
+cada señal en `MQL5/Files/goldbot_log.csv`. Se niega a arrancar en una cuenta real.
+Al quitarlo del gráfico no cierra las posiciones: su TP y SL siguen en el bróker.
+
+También se puede probar en el **Probador de estrategias** (Ctrl+R) con el modelo
+"Cada tick basado en ticks reales": usa los ticks y el spread históricos de tu bróker.
+
+No se ha podido compilar ni ejecutar aquí; si MetaEditor da algún error, hay que corregirlo.
+
 ## Estructura
 
 | Fichero | Qué hace |
@@ -124,5 +144,6 @@ terminal real: valídalo con `--dry-run` antes de dejarlo operar.
 | `run_backtest.py` | CLI del backtest y gráfico |
 | `research.py` | Jugada audaz, búsqueda de ventaja y efecto noche/día |
 | `search_edge.py` | Búsqueda de señales con validación en años no vistos |
-| `live_mt5.py` | Bot en vivo, solo demo |
+| `live_mt5.py` | Bot en vivo en Python (Windows), solo demo |
+| `mql5/GoldReversion.mq5` | El mismo bot como Expert Advisor (Mac y Windows), solo demo |
 | `export_mt5_ticks.py` | Descarga ticks de tu terminal MT5 |
