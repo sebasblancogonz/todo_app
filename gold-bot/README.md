@@ -104,7 +104,7 @@ Por defecto usa el preset `reversion` (ir en contra de un movimiento ≥ 10,7 $ 
 5 minutos, TP = SL = 8 $, una posición de 0,01 lotes). Otros: `--preset reversion30`
 y `--preset basico`. Los umbrales están calibrados para el oro en torno a 4000 $.
 
-Da pocas señales: en el backtest, unas 2-7 al día de media, concentradas en momentos
+Da pocas señales: en el backtest, unas 3-7 al día de media, concentradas en momentos
 de mucha volatilidad. Hacen falta semanas para juntar una muestra útil.
 
 Cada señal queda en `out/live_log.csv` con el spread de ese instante, incluidas las
