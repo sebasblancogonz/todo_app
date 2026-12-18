@@ -33,6 +33,21 @@ el spread, así que cuantas más operaciones, más rápido cae la cuenta.
 Limitaciones: los datos son de 2017 reescalados, no de 2026; la resolución es de 1 s;
 no se simulan deslizamiento ni rechazos de órdenes (ambos empeorarían el resultado).
 
+## ¿Se puede mejorar la estadística?
+
+`python research.py data/xau2017.npz --scale 3.2 --spread 0.20` lo comprueba:
+
+| Forma de jugar la cuenta de 1,14 $ | Llegan a 10,61 $ |
+|---|---|
+| Cota teórica sin ventaja ni costes (1,14 / 10,61) | 10,7 % |
+| Anuncio: muchas cestas pequeñas | 2,9 % |
+| Anuncio con spread cero | 10,8 % |
+| Jugada audaz: una sola apuesta de 1 posición | 9,8 % |
+
+Sin una señal con ventaja real, ninguna gestión del dinero supera el 10,7 %, y el
+valor esperado sigue siendo negativo. De 12 variantes de señal a menor frecuencia,
+ninguna muestra ventaja estadísticamente significativa fuera de muestra.
+
 ## Uso
 
 ```bash
@@ -78,5 +93,6 @@ fuera de Windows: valídalo con `--dry-run` antes de dejarlo operar.
 | `goldbot/backtest.py` | Motor de simulación con spread, apalancamiento y stop-out |
 | `goldbot/data.py` | Conversión de ticks a cotizaciones de 1 s |
 | `run_backtest.py` | CLI del backtest y gráfico |
+| `research.py` | Jugada audaz, búsqueda de ventaja y efecto noche/día |
 | `live_mt5.py` | Bot en vivo, solo demo |
 | `export_mt5_ticks.py` | Descarga ticks de tu terminal MT5 |
