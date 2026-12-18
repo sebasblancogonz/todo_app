@@ -1,0 +1,6 @@
+numpy
+pandas
+matplotlib
+pytest
+# Solo para live_mt5.py / export_mt5_ticks.py (Windows con el terminal MT5 instalado):
+# MetaTrader5
