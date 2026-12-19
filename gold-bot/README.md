@@ -67,6 +67,20 @@ Supera el 50 % en los 7 años con spread de 0,20 $, pero la ventaja es del tama�
 coste: desaparece si el spread se ensancha en esos momentos, que es lo habitual.
 La señal por hora del día pasa de 50,9 % en entrenamiento a 48,4 % en validación.
 
+### ¿Y en Bitcoin (opera en fin de semana)?
+
+`python search_crypto.py search` repite la búsqueda con 4 años de BTCUSDT segundo a
+segundo (72 variantes, entrenamiento 2022-2023, validación 2024-2025).
+
+| Spread supuesto | Mejor variante en entrenamiento | Su validación |
+|---|---|---|
+| 0,02 % | 50,1 % | 48,7 % |
+| 0,01 % | 50,6 % | 47,9 % |
+
+Ninguna variante supera el 50 % en validación. La reversión que funcionaba en oro no
+se traslada a Bitcoin. El EA puede correr en `BTCUSD` (con los parámetros en %) para
+probar que funciona en fin de semana, pero sin ventaja esperada.
+
 ## Uso
 
 ```bash
@@ -125,6 +139,9 @@ La librería de Python solo existe para Windows. En Mac se usa
    gráfico de `XAUUSDm`, marca "Permitir Algo Trading" y activa el botón **Algo Trading**.
 4. Para empezar, pon `Solo registrar senales, sin operar` en `true`.
 
+Para otros activos, activa `Umbral, TP, SL y spread en % del precio` y da los valores
+en porcentaje (el preset del oro equivale a 0,27 / 0,20 / 0,20 y spread máximo 0,01).
+
 El estado se ve en la esquina del gráfico, los mensajes en la pestaña **Expertos** y
 cada señal en `MQL5/Files/goldbot_log.csv`. Se niega a arrancar en una cuenta real.
 Al quitarlo del gráfico no cierra las posiciones: su TP y SL siguen en el bróker.
@@ -144,6 +161,7 @@ No se ha podido compilar ni ejecutar aquí; si MetaEditor da algún error, hay q
 | `run_backtest.py` | CLI del backtest y gráfico |
 | `research.py` | Jugada audaz, búsqueda de ventaja y efecto noche/día |
 | `search_edge.py` | Búsqueda de señales con validación en años no vistos |
+| `search_crypto.py` | La misma búsqueda sobre Bitcoin |
 | `live_mt5.py` | Bot en vivo en Python (Windows), solo demo |
 | `mql5/GoldReversion.mq5` | El mismo bot como Expert Advisor (Mac y Windows), solo demo |
 | `export_mt5_ticks.py` | Descarga ticks de tu terminal MT5 |
