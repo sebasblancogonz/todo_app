@@ -10,7 +10,7 @@
 //| codificacion en MetaEditor.                                      |
 //+------------------------------------------------------------------+
 #property copyright "gold-bot"
-#property version   "1.00"
+#property version   "1.10"
 #property description "Reversion tras un movimiento brusco. Solo cuentas demo."
 
 #include <Trade/Trade.mqh>
@@ -22,14 +22,15 @@ enum ENUM_SIGNAL_MODE
   };
 
 input group "Senal"
+input bool             InpPercent     = false;         // Umbral, TP, SL y spread en % del precio (false = USD)
 input ENUM_SIGNAL_MODE InpMode        = GB_REVERSAL; // Modo
 input int              InpLookbackSec = 300;           // Ventana del movimiento (segundos)
-input double           InpThreshold   = 10.7;          // Movimiento minimo para entrar (USD)
-input double           InpMaxSpread   = 0.40;          // Spread maximo para entrar (USD)
+input double           InpThreshold   = 10.7;          // Movimiento minimo para entrar
+input double           InpMaxSpread   = 0.40;          // Spread maximo para entrar
 
 input group "Salida"
-input double           InpTP          = 8.0;           // Take profit (USD de precio)
-input double           InpSL          = 8.0;           // Stop loss (USD de precio, 0 = sin SL)
+input double           InpTP          = 8.0;           // Take profit (distancia)
+input double           InpSL          = 8.0;           // Stop loss (distancia, 0 = sin SL)
 input int              InpMaxHoldSec  = 0;             // Tiempo maximo en posicion (s, 0 = sin limite)
 input int              InpCooldownSec = 30;            // Pausa tras cerrar (segundos)
 
@@ -97,8 +98,8 @@ int OnInit()
    g_openedAt = opened;
    g_stopped  = false;
 
-   PrintFormat("GoldReversion iniciado en %s. Balance %.2f. Movimiento >= %.2f USD en %d s, TP %.2f, SL %.2f%s",
-               _Symbol, g_startBalance, InpThreshold, InpLookbackSec, InpTP, InpSL,
+   PrintFormat("GoldReversion iniciado en %s. Balance %.2f. Movimiento >= %.2f %s en %d s, TP %.2f, SL %.2f%s",
+               _Symbol, g_startBalance, InpThreshold, InpPercent ? "%" : "USD", InpLookbackSec, InpTP, InpSL,
                InpDryRun ? " [SIN OPERAR]" : "");
    EventSetTimer(1);
    return(INIT_SUCCEEDED);
@@ -205,13 +206,14 @@ void LogRow(const string evento, const string lado = "", const double precio = 0
   }
 
 //+------------------------------------------------------------------+
-void ShowStatus(const double move, const double spread, const bool windowFull)
+void ShowStatus(const double move, const double spread, const bool windowFull,
+                const double threshold, const double maxSpread)
   {
    string rate = (g_closed > 0) ? StringFormat("%d/%d (%.0f %%)", g_wins, g_closed, 100.0 * g_wins / g_closed) : "-";
-   Comment(StringFormat("GoldReversion%s\nMovimiento en %d s: %+.2f USD (umbral %.2f)%s\nSpread: %.2f (max %.2f)\nAciertos: %s\nBalance: %.2f (%+.2f)",
+   Comment(StringFormat("GoldReversion%s\nMovimiento en %d s: %+.2f (umbral %.2f)%s\nSpread: %.2f (max %.2f)\nAciertos: %s\nBalance: %.2f (%+.2f)",
                         InpDryRun ? " [SIN OPERAR]" : "",
-                        InpLookbackSec, move, InpThreshold, windowFull ? "" : "  [llenando ventana]",
-                        spread, InpMaxSpread, rate,
+                        InpLookbackSec, move, threshold, windowFull ? "" : "  [llenando ventana]",
+                        spread, maxSpread, rate,
                         AccountInfoDouble(ACCOUNT_BALANCE),
                         AccountInfoDouble(ACCOUNT_BALANCE) - g_startBalance));
   }
@@ -229,9 +231,16 @@ void Process()
    double   spread = tick.ask - tick.bid;
    PushSample(now, mid);
 
+   // Con InpPercent los parametros son % del precio actual; si no, unidades de precio.
+   double unit      = InpPercent ? mid / 100.0 : 1.0;
+   double threshold = InpThreshold * unit;
+   double maxSpread = InpMaxSpread * unit;
+   double tpDist    = InpTP * unit;
+   double slDist    = InpSL * unit;
+
    double move = mid - g_mid[g_head];
    bool   windowFull = (g_count > 1 && (now - g_time[g_head]) >= (long)(0.9 * InpLookbackSec));
-   ShowStatus(move, spread, windowFull);
+   ShowStatus(move, spread, windowFull, threshold, maxSpread);
 
    // --- Con posiciones abiertas: solo vigilar el tiempo maximo ---------------
    datetime opened = 0;
@@ -272,7 +281,7 @@ void Process()
      }
 
    // --- Senal ----------------------------------------------------------------
-   if(now < g_nextEntry || !windowFull || MathAbs(move) < InpThreshold)
+   if(now < g_nextEntry || !windowFull || MathAbs(move) < threshold)
       return;
    int side = (move > 0) ? 1 : -1;
    if(InpMode == GB_REVERSAL)
@@ -280,9 +289,9 @@ void Process()
    string lado  = (side > 0) ? "COMPRA" : "VENTA";
    double entry = (side > 0) ? tick.ask : tick.bid;
 
-   if(spread > InpMaxSpread)
+   if(spread > maxSpread)
      {
-      PrintFormat("Senal de %s descartada: spread %.2f > %.2f", lado, spread, InpMaxSpread);
+      PrintFormat("Senal de %s descartada: spread %.2f > %.2f", lado, spread, maxSpread);
       LogRow("descartada_spread", lado, entry, spread, move);
       g_nextEntry = now + 10;
       return;
@@ -304,8 +313,8 @@ void Process()
       return;
      }
 
-   double tp = NormalizeDouble(entry + side * InpTP, _Digits);
-   double sl = (InpSL > 0) ? NormalizeDouble(entry - side * InpSL, _Digits) : 0.0;
+   double tp = NormalizeDouble(entry + side * tpDist, _Digits);
+   double sl = (InpSL > 0) ? NormalizeDouble(entry - side * slDist, _Digits) : 0.0;
    PrintFormat("%s x%d a %s (movimiento %+.2f, spread %.2f)  tp %s  sl %s",
                lado, n, DoubleToString(entry, _Digits), move, spread,
                DoubleToString(tp, _Digits), DoubleToString(sl, _Digits));
